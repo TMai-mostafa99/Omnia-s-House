@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Omnia's House</title>
+    <link rel="icon" type="image/svg+xml" href="TemplateData/icon.svg">
+    <link rel="preload" as="image" href="TemplateData/couple.webp">
+    <link rel="stylesheet" href="TemplateData/style.css">
+  </head>
+  <body class="floral">
+    <canvas id="unity-canvas" class="scene" tabindex="-1"></canvas>
+
+    <div id="loader" class="loader floral">
+      <div class="heading">
+        <h1>Omnia's House</h1>
+        <p id="status" class="status" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">0%</p>
+      </div>
+      <div id="couple" class="couple">
+        <img class="ghost" src="TemplateData/couple.webp" alt="">
+        <img class="full" src="TemplateData/couple.webp" alt="Cartoon of the couple on their wedding day">
+      </div>
+    </div>
+
+    <div id="messages" class="messages" role="alert"></div>
+
+    <script>
+      const canvas = document.getElementById("unity-canvas");
+      const loader = document.getElementById("loader");
+      const couple = document.getElementById("couple");
+      const status = document.getElementById("status");
+
+      function showMessage(text, type) {
+        const box = document.createElement("div");
+        box.textContent = text;
+        if (type === "error") box.className = "error";
+        document.getElementById("messages").appendChild(box);
+        if (type !== "error") setTimeout(() => box.remove(), 5000);
+      }
+
+      let reported = 0;   // what Unity last told us, 0 to 1
+      let shown = 0;      // what is on screen, eased towards it
+      let ready = false;
+      let failed = false;
+      let last = performance.now();
+
+      function tick(now) {
+        if (failed) return;
+        const dt = Math.min((now - last) / 1000, 1);
+        last = now;
+        // Unity sits at 90% while it starts the scene, so creep on slowly until it is ready.
+        if (!ready && reported >= 0.9) reported = Math.min(reported + dt * 0.01, 0.99);
+        shown += ((ready ? 1 : reported) - shown) * (1 - Math.exp(-dt * (ready ? 9 : 5)));
+        if (ready && shown > 0.995) shown = 1;
+
+        const percent = Math.floor(shown * 100);
+        couple.style.setProperty("--fill", shown.toFixed(4));
+        status.textContent = percent + "%";
+        status.setAttribute("aria-valuenow", percent);
+
+        if (shown < 1) return requestAnimationFrame(tick);
+        setTimeout(() => {
+          loader.classList.add("done");
+          canvas.focus();
+          setTimeout(() => loader.remove(), 1000);
+        }, 350);
+      }
+      requestAnimationFrame(tick);
+
+      function fail(error) {
+        failed = true;
+        status.textContent = "Could not load";
+        showMessage(String((error && error.message) || error), "error");
+      }
+
+      const config = {
+        arguments: [],
+        dataUrl: "Build/Builds.data",
+        frameworkUrl: "Build/Builds.framework.js",
+        codeUrl: "Build/Builds.wasm",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "MaiCo",
+        productName: "Omnia's House",
+        productVersion: "0.1",
+        showBanner: showMessage,
+        // Very dense phone screens would otherwise render far more pixels than they can handle.
+        devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      };
+
+      const script = document.createElement("script");
+      script.src = "Build/Builds.loader.js";
+      script.onerror = () => fail("The house files could not be downloaded.");
+      script.onload = () => {
+        createUnityInstance(canvas, config, (p) => { if (p < 1) reported = Math.max(reported, p); })
+          .then(() => { ready = true; })
+          .catch(fail);
+      };
+      document.body.appendChild(script);
+    </script>
+  </body>
+</html>

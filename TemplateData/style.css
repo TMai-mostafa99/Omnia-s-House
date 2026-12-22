@@ -1,0 +1,121 @@
+:root { --cream: #fef9f6; --ink: #5a4038; }
+
+* { box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--cream);
+}
+
+.floral {
+  background: var(--cream) url("floral.jpg") center / 360px;
+}
+
+/* The scene owns the whole window. Unity follows this size on resize. */
+.scene {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  border: 0;
+  outline: none;
+  touch-action: none;
+}
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  text-align: center;
+  transition: opacity .9s ease;
+}
+
+.loader.done { opacity: 0; pointer-events: none; }
+
+.heading {
+  position: relative;
+  z-index: 1;
+  margin: auto 0;
+  /* Soft clearing in the flowers so the words stay readable. */
+  background: radial-gradient(closest-side, var(--cream) 62%, transparent);
+  padding: 1.6rem 5rem;
+}
+
+.heading h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 5.4vmin, 3.2rem);
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.15;
+}
+
+.status {
+  margin: .3em 0 0;
+  font-size: clamp(1rem, 2.6vmin, 1.35rem);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --fill goes from 0 to 1 and uncovers the full-colour copy from the feet up. */
+.couple {
+  --fill: 0;
+  position: relative;
+  flex: none;
+  height: min(78vh, 125vw);
+  height: min(78dvh, 125vw);
+  aspect-ratio: 970 / 1400;
+}
+
+/* Plain silhouette behind the faded copy, so the flowers do not show through it. */
+.couple::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cream);
+  -webkit-mask: url("couple.webp") center / 100% 100% no-repeat;
+  mask: url("couple.webp") center / 100% 100% no-repeat;
+}
+
+.couple img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.couple .ghost { opacity: .36; }
+.couple .full { clip-path: inset(calc((1 - var(--fill)) * 100%) 0 0 0); }
+
+.messages {
+  position: fixed;
+  inset: auto 0 1rem;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: .5rem;
+  padding: 0 1rem;
+  pointer-events: none;
+}
+
+.messages div {
+  max-width: 40rem;
+  padding: .7rem 1rem;
+  border-radius: 8px;
+  background: #fff6dc;
+  color: #3b2a25;
+  font: 1rem/1.4 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+.messages .error { background: #8f2f2a; color: #fff; }
