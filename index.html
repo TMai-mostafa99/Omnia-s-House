@@ -75,9 +75,9 @@
 
       const config = {
         arguments: [],
-        dataUrl: "Build/Builds.data",
-        frameworkUrl: "Build/Builds.framework.js",
-        codeUrl: "Build/Builds.wasm",
+        dataUrl: "Build/Web.data",
+        frameworkUrl: "Build/Web.framework.js",
+        codeUrl: "Build/Web.wasm",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "MaiCo",
         productName: "Omnia's House",
@@ -88,7 +88,7 @@
       };
 
       const script = document.createElement("script");
-      script.src = "Build/Builds.loader.js";
+      script.src = "Build/Web.loader.js";
       script.onerror = () => fail("The house files could not be downloaded.");
       script.onload = () => {
         createUnityInstance(canvas, config, (p) => { if (p < 1) reported = Math.max(reported, p); })
